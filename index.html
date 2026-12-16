@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peta Satelit KRL Jabodetabek</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+html,body{margin:0;height:100%;font:14px/1.45 "Trebuchet MS",system-ui,sans-serif}
+body{display:flex;flex-direction:column;background:#0f1b21;color:#eaf2f4}
+header{padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:1.1rem;margin:0 auto 0 0}
+#map{flex:1;min-height:320px;background:#1b2b33}
+footer{padding:8px 12px}
+.row{display:flex;gap:8px;align-items:center}
+input[type=range]{flex:1;min-width:0}
+button,#cari{font:inherit;border:0;border-radius:7px;padding:6px 11px;background:#eaf2f4;color:#0f1b21}
+#judul{font-weight:700;font-size:1.05rem;margin-top:4px}
+.lbl{background:#fffe;color:#111;border:0;padding:1px 5px;font-size:11px;box-shadow:none}
+.lbl:before{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Pertumbuhan KRL Jabodetabek</h1>
+<input id="cari" list="daftar" placeholder="Cari stasiun" aria-label="Cari stasiun"><datalist id="daftar"></datalist>
+<button id="nama">Semua nama</button>
+</header>
+<div id="map"></div>
+<footer>
+<div class="row"><button id="play">Putar</button><input id="range" type="range" min="0" value="0" aria-label="Tahap waktu"></div>
+<div id="judul" aria-live="polite"></div><div id="ket"></div>
+</footer>
+<script>
+// Nama|lintang|bujur (koordinat perkiraan)
+const S={};
+`Tanjung Priok|-6.1107|106.8815;Ancol|-6.1277|106.8450;JIS|-6.1262|106.8603;Kampung Bandan|-6.1328|106.8283;Rajawali|-6.1446|106.8366;Kemayoran|-6.1619|106.8411;Pasar Senen|-6.1744|106.8444;Gang Sentiong|-6.1860|106.8505;Kramat|-6.1929|106.8564;Pondok Jati|-6.2091|106.8626;Jatinegara|-6.2151|106.8704;
+Jakarta Kota|-6.1376|106.8146;Jayakarta|-6.1413|106.8232;Mangga Besar|-6.1498|106.8269;Sawah Besar|-6.1607|106.8277;Juanda|-6.1668|106.8305;Gondangdia|-6.1860|106.8326;Cikini|-6.1986|106.8413;Manggarai|-6.2099|106.8502;Matraman|-6.2127|106.8605;
+Angke|-6.1444|106.8008;Duri|-6.1559|106.8013;Tanah Abang|-6.1857|106.8108;BNI City|-6.2016|106.8195;Sudirman|-6.2025|106.8234;
+Tebet|-6.2261|106.8583;Cawang|-6.2426|106.8588;Duren Kalibata|-6.2553|106.8551;Pasar Minggu Baru|-6.2628|106.8518;Pasar Minggu|-6.2844|106.8445;Tanjung Barat|-6.3078|106.8388;Lenteng Agung|-6.3306|106.8350;Univ. Pancasila|-6.3389|106.8344;Univ. Indonesia|-6.3606|106.8317;Pondok Cina|-6.3692|106.8322;Depok Baru|-6.3911|106.8217;Depok|-6.4049|106.8172;Citayam|-6.4488|106.8024;Bojonggede|-6.4935|106.7948;Cilebut|-6.5305|106.8006;Bogor|-6.5956|106.7904;
+Palmerah|-6.2074|106.7974;Kebayoran|-6.2371|106.7826;Pondok Ranji|-6.2765|106.7449;Jurang Mangu|-6.2887|106.7292;Sudimara|-6.2969|106.7127;Rawa Buntu|-6.3148|106.6761;Serpong|-6.3201|106.6651;
+Klender|-6.2133|106.8996;Buaran|-6.2154|106.9283;Klender Baru|-6.2174|106.9397;Cakung|-6.2191|106.9521;Kranji|-6.2244|106.9793;Bekasi|-6.2362|106.9993;
+Grogol|-6.1619|106.7890;Pesing|-6.1611|106.7707;Taman Kota|-6.1588|106.7567;Bojong Indah|-6.1604|106.7360;Rawa Buaya|-6.1628|106.7230;Kalideres|-6.1662|106.7021;Poris|-6.1699|106.6811;Batu Ceper|-6.1727|106.6634;Tanah Tinggi|-6.1755|106.6458;Tangerang|-6.1771|106.6329;
+Cisauk|-6.3249|106.6418;Cicayur|-6.3292|106.6185;Jatake|-6.3364|106.5960;Parung Panjang|-6.3440|106.5698;Cilejit|-6.3549|106.5097;Daru|-6.3383|106.4923;Tenjo|-6.3272|106.4613;Tigaraksa|-6.3287|106.4345;Cikoya|-6.3318|106.4200;Maja|-6.3321|106.3965;Citeras|-6.3348|106.3325;Rangkasbitung|-6.3527|106.2517;
+Pondok Rajeg|-6.4542|106.8300;Cibinong|-6.4640|106.8548;Nambo|-6.4651|106.9157;
+Bekasi Timur|-6.2469|107.0178;Tambun|-6.2591|107.0555;Cibitung|-6.2620|107.0837;Metland Telaga Murni|-6.2580|107.1110;Cikarang|-6.2553|107.1450;
+Cikampek|-6.4053|107.4594;Cigombong|-6.7450|106.8010`.split(";").forEach(s=>{const[n,a,o]=s.trim().split("|");S[n]=[+a,+o]});
+
+// [tahun, judul, keterangan, warna, ruas (stasiun dipisah koma), stasiun yang baru dibuka]
+const T=[
+["1925","Priok – Jatinegara","Jalur listrik pertama.","#ff5fa2",["Tanjung Priok,Ancol,Kampung Bandan,Rajawali,Kemayoran,Pasar Senen,Gang Sentiong,Kramat,Pondok Jati,Jatinegara"]],
+["1927","Lingkar dalam kota","Jaringan listrik meluas di pusat kota (tahun perkiraan).","#29c5ff",["Kampung Bandan,Jakarta Kota,Jayakarta,Mangga Besar,Sawah Besar,Juanda,Gondangdia,Cikini,Manggarai,Matraman,Jatinegara","Kampung Bandan,Angke,Duri,Tanah Abang,BNI City,Sudirman,Manggarai"]],
+["1930","Sampai Bogor","Listrik mencapai Bogor lewat Depok.","#ff3b3b",["Manggarai,Tebet,Cawang,Duren Kalibata,Pasar Minggu Baru,Pasar Minggu,Tanjung Barat,Lenteng Agung,Univ. Pancasila,Univ. Indonesia,Pondok Cina,Depok Baru,Depok,Citayam,Bojonggede,Cilebut,Bogor"]],
+["1992","Serpong dan Bekasi","Tahun perkiraan.","#4ee06a",["Tanah Abang,Palmerah,Kebayoran,Pondok Ranji,Jurang Mangu,Sudimara,Rawa Buntu,Serpong","Jatinegara,Klender,Buaran,Klender Baru,Cakung,Kranji,Bekasi"]],
+["1997","Tangerang","Lintas Duri – Tangerang (tahun perkiraan).","#d99a5b",["Duri,Grogol,Pesing,Taman Kota,Bojong Indah,Rawa Buaya,Kalideres,Poris,Batu Ceper,Tanah Tinggi,Tangerang"]],
+["2009","Parung Panjang","Perpanjangan dari Serpong.","#4ee06a",["Serpong,Cisauk,Cicayur,Parung Panjang"]],
+["2013","Maja","Beroperasi 17 April 2013.","#4ee06a",["Parung Panjang,Cilejit,Daru,Tenjo,Tigaraksa,Cikoya,Maja"]],
+["2015","Nambo dan Priok","KRL ke Nambo (April) dan layanan penuh ke Priok (Desember).","#ff5fa2",["Citayam,Cibinong,Nambo","Jakarta Kota,Kampung Bandan"]],
+["2017","Rangkasbitung dan Cikarang","Beroperasi April dan Oktober 2017.","#ffa02e",["Maja,Citeras,Rangkasbitung","Bekasi,Bekasi Timur,Tambun,Cibitung,Metland Telaga Murni,Cikarang"]],
+["2026","Jatake dan JIS","Stasiun baru: Jatake (28 Januari) dan JIS (22 Juni). Karet berhenti melayani penumpang sejak 1 September.","#ffe443",[],"Jatake,JIS"],
+["2028","Rencana","Target ke Cikampek dan Cigombong, belum beroperasi.","#c79bff",["Cikarang,Cikampek","Bogor,Cigombong"]]];
+
+const map=L.map("map",{preferCanvas:true});
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Citra: Esri, Maxar, Earthstar Geographics"}).addTo(map);
+map.fitBounds([[-6.62,106.25],[-6.1,107.16]]);
+
+const last=T.length-1,buka={};
+T.forEach((t,i)=>(t[5]?t[5].split(","):t[4].join(",").split(",")).forEach(n=>buka[n]??=i));
+// Stasiun 2026 disisipkan di ruas lama, jadi jangan muncul lebih awal
+["Jatake","JIS"].forEach(n=>buka[n]=9);
+
+const garis=T.map((t,i)=>t[4].map(r=>L.polyline(r.split(",").map(n=>S[n]),{color:t[3],weight:5,dashArray:i===last?"8 9":null})));
+const titik=Object.keys(S).filter(n=>n in buka).map(n=>{
+  const m=L.circleMarker(S[n],{radius:5,color:"#111",weight:2,fillColor:"#fff",fillOpacity:1});
+  m.bindTooltip(n,{className:"lbl",direction:"right",permanent:false});
+  daftar.appendChild(new Option(n));
+  return{n,m};
+});
+
+let now=0,semua=false,timer;
+const UTAMA="Jakarta Kota,Tanjung Priok,Manggarai,Tanah Abang,Jatinegara,Bogor,Bekasi,Cikarang,Tangerang,Serpong,Rangkasbitung,Nambo,Depok".split(",");
+function label(){
+  titik.forEach(({n,m})=>{
+    if(!map.hasLayer(m))return;
+    const tetap=semua||map.getZoom()>=13||UTAMA.includes(n),tip=m.getTooltip();
+    if(tip.options.permanent!==tetap){m.unbindTooltip().bindTooltip(n,{className:"lbl",direction:"right",permanent:tetap})}
+  });
+}
+const pasang=(l,y)=>y?l.addTo(map):l.remove();
+function show(i){
+  now=i;
+  garis.forEach((g,j)=>g.forEach(l=>{pasang(l,j<=i);l.setStyle({weight:j===i?8:5})}));
+  titik.forEach(({n,m})=>{pasang(m,buka[n]<=i);if(buka[n]<=i)m.bringToFront()});
+  const jml=titik.filter(x=>buka[x.n]<=Math.min(i,last-1)).length;
+  judul.textContent=`${T[i][0]}: ${T[i][1]} (${jml} stasiun)`;
+  ket.textContent=T[i][2];range.value=i;label();
+}
+function stop(){clearInterval(timer);timer=0;play.textContent="Putar"}
+play.onclick=()=>{
+  if(timer)return stop();
+  if(now===last)show(0);
+  play.textContent="Jeda";
+  timer=setInterval(()=>{show(now+1);if(now===last)stop()},2500);
+};
+range.max=last;
+range.oninput=()=>{stop();show(+range.value)};
+nama.onclick=()=>{semua=!semua;nama.textContent=semua?"Nama utama":"Semua nama";label()};
+cari.onchange=()=>{
+  const x=titik.find(t=>t.n.toLowerCase()===cari.value.trim().toLowerCase());
+  if(!x)return;
+  stop();if(buka[x.n]>now)show(buka[x.n]);
+  map.setView(S[x.n],15);label();x.m.openTooltip();
+};
+map.on("zoomend",label);
+show(last-1);
+</script>
+</body>
+</html>
