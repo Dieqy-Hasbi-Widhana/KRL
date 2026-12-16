@@ -29,7 +29,7 @@ button,#cari{font:inherit;border:0;border-radius:7px;padding:6px 11px;background
 </header>
 <div id="map"></div>
 <footer>
-<div class="row"><button id="play">Putar</button><input id="range" type="range" min="0" value="0" aria-label="Tahap waktu"></div>
+<div class="row"><input id="range" type="range" min="0" value="0" aria-label="Tahap waktu"></div>
 <div id="judul" aria-live="polite"></div><div id="ket"></div>
 </footer>
 <script>
@@ -78,7 +78,7 @@ const titik=Object.keys(S).filter(n=>n in buka).map(n=>{
   return{n,m};
 });
 
-let now=0,semua=false,timer;
+let now=0,semua=false,antre=[];
 const UTAMA="Jakarta Kota,Tanjung Priok,Manggarai,Tanah Abang,Jatinegara,Bogor,Bekasi,Cikarang,Tangerang,Serpong,Rangkasbitung,Nambo,Depok".split(",");
 function label(){
   titik.forEach(({n,m})=>{
@@ -96,24 +96,36 @@ function show(i){
   judul.textContent=`${T[i][0]}: ${T[i][1]} (${jml} stasiun)`;
   ket.textContent=T[i][2];range.value=i;label();
 }
-function stop(){clearInterval(timer);timer=0;play.textContent="Putar"}
-play.onclick=()=>{
-  if(timer)return stop();
-  if(now===last)show(0);
-  play.textContent="Jeda";
-  timer=setInterval(()=>{show(now+1);if(now===last)stop()},2500);
-};
+// Jalur baru berkedip dulu, lalu menetap bersama stasiunnya, kemudian lanjut ke tahap berikutnya
+const KEDIP=8, JEDA_KEDIP=300, TAHAN=2500;
+function jalankan(i){
+  antre.forEach(clearTimeout);antre=[];
+  garis.flat().forEach(l=>l.setStyle({opacity:1}));
+  titik.forEach(x=>x.m.setStyle({opacity:1,fillOpacity:1}));
+  show(i);
+  const jalur=garis[i], baru=titik.filter(x=>buka[x.n]===i);
+  // Stasiun di ujung jalur baru disembunyikan sampai kedipan selesai
+  if(jalur.length)baru.forEach(x=>x.m.remove());
+  for(let k=0;k<KEDIP;k++)antre.push(setTimeout(()=>{
+    const o=k%2?1:.05;
+    jalur.forEach(l=>l.setStyle({opacity:o}));
+    if(!jalur.length)baru.forEach(x=>x.m.setStyle({opacity:o,fillOpacity:o}));
+  },k*JEDA_KEDIP));
+  antre.push(setTimeout(()=>{baru.forEach(x=>x.m.addTo(map));label()},KEDIP*JEDA_KEDIP));
+  antre.push(setTimeout(()=>jalankan((i+1)%T.length),KEDIP*JEDA_KEDIP+TAHAN));
+}
 range.max=last;
-range.oninput=()=>{stop();show(+range.value)};
+range.oninput=()=>jalankan(+range.value);
 nama.onclick=()=>{semua=!semua;nama.textContent=semua?"Nama utama":"Semua nama";label()};
 cari.onchange=()=>{
   const x=titik.find(t=>t.n.toLowerCase()===cari.value.trim().toLowerCase());
   if(!x)return;
-  stop();if(buka[x.n]>now)show(buka[x.n]);
+  if(buka[x.n]>now)jalankan(buka[x.n]);
+  x.m.addTo(map);
   map.setView(S[x.n],15);label();x.m.openTooltip();
 };
 map.on("zoomend",label);
-show(last-1);
+jalankan(0);
 </script>
 </body>
 </html>
