@@ -19,6 +19,7 @@ button,#cari{font:inherit;border:0;border-radius:7px;padding:6px 11px;background
 #judul{font-weight:700;font-size:1.05rem;margin-top:4px}
 .lbl{background:#fffe;color:#111;border:0;padding:1px 5px;font-size:11px;box-shadow:none}
 .lbl:before{display:none}
+.byline{margin-top:8px;text-align:right;font-size:12px;color:#a9bcc4}
 </style>
 </head>
 <body>
@@ -31,6 +32,7 @@ button,#cari{font:inherit;border:0;border-radius:7px;padding:6px 11px;background
 <footer>
 <div class="row"><input id="range" type="range" min="0" value="0" aria-label="Tahap waktu"></div>
 <div id="judul" aria-live="polite"></div><div id="ket"></div>
+<div class="byline">Data Visual Interaktif: Dieqy Hasbi Widhana</div>
 </footer>
 <script>
 // Nama|lintang|bujur (koordinat perkiraan)
@@ -49,17 +51,17 @@ Cikampek|-6.4053|107.4594;Cigombong|-6.7450|106.8010`.split(";").forEach(s=>{con
 
 // [tahun, judul, keterangan, warna, ruas (stasiun dipisah koma), stasiun yang baru dibuka]
 const T=[
-["1925","Priok – Jatinegara","Jalur listrik pertama.","#ff5fa2",["Tanjung Priok,Ancol,Kampung Bandan,Rajawali,Kemayoran,Pasar Senen,Gang Sentiong,Kramat,Pondok Jati,Jatinegara"]],
-["1927","Lingkar dalam kota","Jaringan listrik meluas di pusat kota (tahun perkiraan).","#29c5ff",["Kampung Bandan,Jakarta Kota,Jayakarta,Mangga Besar,Sawah Besar,Juanda,Gondangdia,Cikini,Manggarai,Matraman,Jatinegara","Kampung Bandan,Angke,Duri,Tanah Abang,BNI City,Sudirman,Manggarai"]],
-["1930","Sampai Bogor","Listrik mencapai Bogor lewat Depok.","#ff3b3b",["Manggarai,Tebet,Cawang,Duren Kalibata,Pasar Minggu Baru,Pasar Minggu,Tanjung Barat,Lenteng Agung,Univ. Pancasila,Univ. Indonesia,Pondok Cina,Depok Baru,Depok,Citayam,Bojonggede,Cilebut,Bogor"]],
-["1992","Serpong dan Bekasi","Tahun perkiraan.","#4ee06a",["Tanah Abang,Palmerah,Kebayoran,Pondok Ranji,Jurang Mangu,Sudimara,Rawa Buntu,Serpong","Jatinegara,Klender,Buaran,Klender Baru,Cakung,Kranji,Bekasi"]],
-["1997","Tangerang","Lintas Duri – Tangerang (tahun perkiraan).","#d99a5b",["Duri,Grogol,Pesing,Taman Kota,Bojong Indah,Rawa Buaya,Kalideres,Poris,Batu Ceper,Tanah Tinggi,Tangerang"]],
-["2009","Parung Panjang","Perpanjangan dari Serpong.","#4ee06a",["Serpong,Cisauk,Cicayur,Parung Panjang"]],
-["2013","Maja","Beroperasi 17 April 2013.","#4ee06a",["Parung Panjang,Cilejit,Daru,Tenjo,Tigaraksa,Cikoya,Maja"]],
-["2015","Nambo dan Priok","KRL ke Nambo (April) dan layanan penuh ke Priok (Desember).","#ff5fa2",["Citayam,Cibinong,Nambo","Jakarta Kota,Kampung Bandan"]],
-["2017","Rangkasbitung dan Cikarang","Beroperasi April dan Oktober 2017.","#ffa02e",["Maja,Citeras,Rangkasbitung","Bekasi,Bekasi Timur,Tambun,Cibitung,Metland Telaga Murni,Cikarang"]],
-["2026","Jatake dan JIS","Stasiun baru: Jatake (28 Januari) dan JIS (22 Juni). Karet berhenti melayani penumpang sejak 1 September.","#ffe443",[],"Jatake,JIS"],
-["2028","Rencana","Target ke Cikampek dan Cigombong, belum beroperasi.","#c79bff",["Cikarang,Cikampek","Bogor,Cigombong"]]];
+["1925","Priok – Jatinegara","Jalur listrik pertama.","#f4a6c0",["Tanjung Priok,Ancol,Kampung Bandan,Rajawali,Kemayoran,Pasar Senen,Gang Sentiong,Kramat,Pondok Jati,Jatinegara"]],
+["1927","Lingkar dalam kota","Jaringan listrik meluas di pusat kota (tahun perkiraan).","#8ecae6",["Kampung Bandan,Jakarta Kota,Jayakarta,Mangga Besar,Sawah Besar,Juanda,Gondangdia,Cikini,Manggarai,Matraman,Jatinegara","Kampung Bandan,Angke,Duri,Tanah Abang,BNI City,Sudirman,Manggarai"]],
+["1930","Sampai Bogor","Listrik mencapai Bogor lewat Depok.","#f08a8a",["Manggarai,Tebet,Cawang,Duren Kalibata,Pasar Minggu Baru,Pasar Minggu,Tanjung Barat,Lenteng Agung,Univ. Pancasila,Univ. Indonesia,Pondok Cina,Depok Baru,Depok,Citayam,Bojonggede,Cilebut,Bogor"]],
+["1992","Serpong dan Bekasi","Tahun perkiraan.","#95d5b2",["Tanah Abang,Palmerah,Kebayoran,Pondok Ranji,Jurang Mangu,Sudimara,Rawa Buntu,Serpong","Jatinegara,Klender,Buaran,Klender Baru,Cakung,Kranji,Bekasi"]],
+["1997","Tangerang","Lintas Duri – Tangerang (tahun perkiraan).","#ddb892",["Duri,Grogol,Pesing,Taman Kota,Bojong Indah,Rawa Buaya,Kalideres,Poris,Batu Ceper,Tanah Tinggi,Tangerang"]],
+["2009","Parung Panjang","Perpanjangan dari Serpong.","#95d5b2",["Serpong,Cisauk,Cicayur,Parung Panjang"]],
+["2013","Maja","Beroperasi 17 April 2013.","#95d5b2",["Parung Panjang,Cilejit,Daru,Tenjo,Tigaraksa,Cikoya,Maja"]],
+["2015","Nambo dan Priok","KRL ke Nambo (April) dan layanan penuh ke Priok (Desember).","#f4a6c0",["Citayam,Cibinong,Nambo","Jakarta Kota,Kampung Bandan"]],
+["2017","Rangkasbitung dan Cikarang","Beroperasi April dan Oktober 2017.","#f6bd60",["Maja,Citeras,Rangkasbitung","Bekasi,Bekasi Timur,Tambun,Cibitung,Metland Telaga Murni,Cikarang"]],
+["2026","Jatake dan JIS","Stasiun baru: Jatake (28 Januari) dan JIS (22 Juni). Karet berhenti melayani penumpang sejak 1 September.","#f9e2a0",[],"Jatake,JIS"],
+["2028","Rencana","Target ke Cikampek dan Cigombong, belum beroperasi.","#c3b1e1",["Cikarang,Cikampek","Bogor,Cigombong"]]];
 
 const map=L.map("map",{preferCanvas:true});
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Citra: Esri, Maxar, Earthstar Geographics"}).addTo(map);
